@@ -1,0 +1,3 @@
+test,group1_mean,group2_mean,statistic,p_value
+Welch_t_test_Beijing_NO2_rush_vs_other,55.801,55.417,0.9264,0.35426874811066567
+Pearson_r_UCI_PT08S4_vs_NO2GT,1452.011,112.145,0.1574,3.359139403615567e-42

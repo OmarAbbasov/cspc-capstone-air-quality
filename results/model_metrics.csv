@@ -1,0 +1,2 @@
+model,n_samples,test_rmse,test_mae,test_r2
+LinearRegression_Beijing_NO2,32829,17.726,13.327,0.7579

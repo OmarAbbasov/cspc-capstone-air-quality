@@ -1,0 +1,11 @@
+dataset,variable,count,mean,std,median
+AirQualityUCI,NO2(GT),7715,113.091,48.37,109.0
+AirQualityUCI,PT08.S4(NO2),8991,1456.265,346.207,1463.0
+AirQualityUCI,CO(GT),7674,2.153,1.453,1.8
+AirQualityUCI,C6H6(GT),8991,10.083,7.45,8.2
+Beijing_Wanshouxigong,NO2,34310,55.53,35.808,49.0
+Beijing_Wanshouxigong,PM2.5,34368,85.024,85.976,60.0
+Beijing_Wanshouxigong,PM10,34580,112.223,97.593,91.0
+Beijing_Wanshouxigong,SO2,34395,17.149,23.941,8.0
+Beijing_Wanshouxigong,CO,33767,1370.395,1223.139,1000.0
+Beijing_Wanshouxigong,O3,33986,56.23,57.083,42.0
