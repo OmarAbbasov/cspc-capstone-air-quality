@@ -8,8 +8,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 
-def compute_summary_table(uci_df: pd.DataFrame, beijing_df: pd.DataFrame) -> pd.DataFrame:
-    """Compute descriptive statistics for key air pollutants in both datasets."""
+def compute_summary_table(uci_df, beijing_df):
+    # descriptive statistics for both datasets
     rows = []
 
     for col in ["NO2(GT)", "PT08.S4(NO2)", "CO(GT)", "C6H6(GT)"]:
@@ -39,17 +39,18 @@ def compute_summary_table(uci_df: pd.DataFrame, beijing_df: pd.DataFrame) -> pd.
     return pd.DataFrame(rows)
 
 
-def run_statistical_tests(uci_df: pd.DataFrame, beijing_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
-    """Run Welch t-test (rush vs off-peak NO2) and Pearson correlation (UCI sensor vs reference)."""
+def run_statistical_tests(uci_df, beijing_df):
+    # Welch t-test: NO2 in rush hours vs other hours (Beijing)
     rush_hours = {7, 8, 9, 17, 18, 19, 20}
-    sub_b = beijing_df[["hour", "NO2"]].dropna()
-    no2_rush = sub_b[sub_b["hour"].isin(rush_hours)]["NO2"]
-    no2_other = sub_b[~sub_b["hour"].isin(rush_hours)]["NO2"]
+    beijing = beijing_df[["hour", "NO2"]].dropna()
+    no2_rush = beijing[beijing["hour"].isin(rush_hours)]["NO2"]
+    no2_other = beijing[~beijing["hour"].isin(rush_hours)]["NO2"]
 
     t_stat, p_val = stats.ttest_ind(no2_rush, no2_other, equal_var=False)
 
-    sub_u = uci_df[["NO2(GT)", "PT08.S4(NO2)"]].dropna()
-    r_val, r_pval = stats.pearsonr(sub_u["PT08.S4(NO2)"], sub_u["NO2(GT)"])
+    # Pearson correlation: UCI sensor vs reference NO2
+    uci = uci_df[["NO2(GT)", "PT08.S4(NO2)"]].dropna()
+    r_val, r_pval = stats.pearsonr(uci["PT08.S4(NO2)"], uci["NO2(GT)"])
 
     stats_df = pd.DataFrame([
         {
@@ -61,8 +62,8 @@ def run_statistical_tests(uci_df: pd.DataFrame, beijing_df: pd.DataFrame) -> tup
         },
         {
             "test": "Pearson_r_UCI_PT08S4_vs_NO2GT",
-            "group1_mean": round(float(sub_u["PT08.S4(NO2)"].mean()), 3),
-            "group2_mean": round(float(sub_u["NO2(GT)"].mean()), 3),
+            "group1_mean": round(float(uci["PT08.S4(NO2)"].mean()), 3),
+            "group2_mean": round(float(uci["NO2(GT)"].mean()), 3),
             "statistic": round(float(r_val), 4),
             "p_value": float(r_pval),
         },
@@ -71,8 +72,8 @@ def run_statistical_tests(uci_df: pd.DataFrame, beijing_df: pd.DataFrame) -> tup
     return stats_df, no2_rush, no2_other
 
 
-def fit_no2_regression(beijing_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, np.ndarray, np.ndarray]:
-    """Train Linear Regression to predict NO2 from co-pollutants and meteorological variables."""
+def fit_no2_regression(beijing_df):
+    # linear regression: predict NO2 from other pollutants and weather
     features = ["PM2.5", "PM10", "SO2", "CO", "O3", "TEMP", "PRES", "WSPM"]
     target = "NO2"
     clean_df = beijing_df[features + [target]].dropna()
@@ -104,15 +105,8 @@ def fit_no2_regression(beijing_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Serie
     return metrics_df, coefs, y_test.to_numpy(), y_pred
 
 
-def save_figures(
-    no2_rush: pd.Series,
-    no2_other: pd.Series,
-    coefs: pd.Series,
-    y_test: np.ndarray,
-    y_pred: np.ndarray,
-    results_dir: Path,
-) -> None:
-    """Generate and save figures for the scientific paper."""
+def save_figures(no2_rush, no2_other, coefs, y_test, y_pred, results_dir):
+    # figure 1: boxplot rush hours vs other hours
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.boxplot(
         [no2_rush, no2_other],
@@ -126,6 +120,7 @@ def save_figures(
     plt.savefig(results_dir / "no2_comparison.png", dpi=200)
     plt.close()
 
+    # figure 2: observed vs predicted and coefficients
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
     n_plot = min(1500, len(y_test))
@@ -148,7 +143,7 @@ def save_figures(
     plt.close()
 
 
-def main() -> None:
+def main():
     processed_dir = Path("data/processed")
     results_dir = Path("results")
     results_dir.mkdir(parents=True, exist_ok=True)

@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 
 
-def replace_missing_sentinels(df: pd.DataFrame, sentinels=None) -> pd.DataFrame:
-    """Replace sentinel values such as -200 with NaN in numeric columns."""
+def replace_missing_sentinels(df, sentinels=None):
+    # replace -200 (missing value marker) with NaN in numeric columns
     if sentinels is None:
         sentinels = [-200, -200.0]
     cleaned = df.copy()
@@ -17,8 +17,8 @@ def replace_missing_sentinels(df: pd.DataFrame, sentinels=None) -> pd.DataFrame:
     return cleaned
 
 
-def clean_uci_air_quality(raw_path: Path) -> pd.DataFrame:
-    """Load and clean AirQualityUCI.csv."""
+def clean_uci_air_quality(raw_path):
+    # load and clean AirQualityUCI.csv
     df = pd.read_csv(raw_path, encoding="utf-8-sig")
     df = df.loc[:, ~df.columns.str.startswith("Unnamed:")]
     df = df.dropna(how="all").reset_index(drop=True)
@@ -26,8 +26,8 @@ def clean_uci_air_quality(raw_path: Path) -> pd.DataFrame:
     return df
 
 
-def clean_beijing_wanshouxigong(raw_path: Path) -> pd.DataFrame:
-    """Load and clean PRSA_Data_Wanshouxigong_20130301-20170228.csv."""
+def clean_beijing_wanshouxigong(raw_path):
+    # load and clean the Beijing Wanshouxigong csv
     df = pd.read_csv(raw_path, encoding="utf-8-sig")
     df = df.loc[:, ~df.columns.str.startswith("Unnamed:")]
     df = df.dropna(how="all").reset_index(drop=True)
@@ -35,7 +35,7 @@ def clean_beijing_wanshouxigong(raw_path: Path) -> pd.DataFrame:
     return df
 
 
-def main() -> None:
+def main():
     raw_dir = Path("data/raw")
     processed_dir = Path("data/processed")
     processed_dir.mkdir(parents=True, exist_ok=True)
